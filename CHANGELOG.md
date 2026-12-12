@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.1.0 (build 3)
+- A 404 on a screen now says the item no longer exists and offers "Go back" instead of "Retry".
+- Login explains what the app does and how to sign in on the first launch.
+- A broken server response is logged with the name of the field (debug builds).
+- About shows the expenses host next to the trips host.
+- 75 tests; README screenshots.
+
 ## v1.0.0 (build 1)
 First public release: the Lab 2 base plus the Final features.
 

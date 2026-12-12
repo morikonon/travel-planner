@@ -3,7 +3,7 @@
 | # | Decision | Owner | Rejected alternative |
 |---|---|---|---|
 | 1 | Catalogue from countries.dev: search and region filter on the server | Mukhamedali Daniyaruly | REST Countries v5 — needs an account and a key on every phone |
-| 2 | Trips and expenses on one MockAPI project, one shared `ApiClient` | Mukhamedali Daniyaruly | Firebase — backend SDKs are not allowed |
+| 2 | Trips and expenses on MockAPI, one project and one `ApiClient` per resource (free plan limits resources) | Mukhamedali Daniyaruly | Firebase — backend SDKs are not allowed |
 | 3 | Trips search, paging and sort are done by MockAPI (`search`, `page`, `limit`, `sortBy`) | Mukhamedali Daniyaruly | download all trips and filter in the app |
 | 4 | 400 ms debounce in `TripsModel.search` | Mukhamedali Daniyaruly | a request on every key — floods the server |
 | 5 | Infinite scroll through `NotificationListener` near the bottom | Mukhamedali Daniyaruly | a "Load more" button — one tap more for the user |

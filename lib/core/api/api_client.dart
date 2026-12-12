@@ -93,7 +93,7 @@ class ApiClient {
     if (status == 404) throw const NotFoundException();
     if (status >= 500) throw ServerException(status);
     if (status >= 400) throw ClientErrorException(status);
-    throw BadResponseException('expected $ok, got $status');
+    throw BadResponseException.logged('expected $ok, got $status');
   }
 
   Object? _decode(String body) {
@@ -101,7 +101,7 @@ class ApiClient {
     try {
       return jsonDecode(body);
     } on FormatException catch (e) {
-      throw BadResponseException('not JSON: ${e.message}');
+      throw BadResponseException.logged('not JSON: ${e.message}');
     }
   }
 }

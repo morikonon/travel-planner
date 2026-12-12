@@ -46,6 +46,10 @@ class _AboutScreenState extends State<AboutScreen> {
                 subtitle: Text(Env.host),
               ),
               const ListTile(
+                title: Text('Expenses host'),
+                subtitle: Text(Env.expensesHost),
+              ),
+              const ListTile(
                 title: Text('Countries host'),
                 subtitle: Text(Env.countriesHost),
               ),

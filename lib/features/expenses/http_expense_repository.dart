@@ -16,7 +16,7 @@ class HttpExpenseRepository implements ExpenseRepository {
     try {
       final data = await _api.getJson(_path, query: {'tripId': tripId});
       if (data is! List) {
-        throw const BadResponseException('expenses: expected a list');
+        throw BadResponseException.logged('expenses: expected a list');
       }
       return [for (final e in data) _parse(e)];
     } on NotFoundException {
@@ -34,16 +34,18 @@ class HttpExpenseRepository implements ExpenseRepository {
 
   Expense _parse(Object? json) {
     if (json is! Map<String, dynamic>) {
-      throw const BadResponseException('expenses: item is not an object');
+      throw BadResponseException.logged('expenses: item is not an object');
     }
     try {
       return Expense.fromJson(json);
     } on TypeError catch (e) {
-      throw BadResponseException('expenses: $e');
+      throw BadResponseException.logged('expenses: $e');
     } on FormatException catch (e) {
-      throw BadResponseException('expenses: bad date ${e.source}');
+      throw BadResponseException.logged('expenses: bad date ${e.source}');
     } on ArgumentError catch (e) {
-      throw BadResponseException('expenses: field "category": ${e.message}');
+      throw BadResponseException.logged(
+        'expenses: field "category": ${e.message}',
+      );
     }
   }
 }

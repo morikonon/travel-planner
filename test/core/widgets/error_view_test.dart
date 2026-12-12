@@ -25,6 +25,35 @@ void main() {
     expect(await const FlutterSecureStorage().read(key: 'token'), isNull);
   });
 
+  testWidgets('404 → "Go back" returns to the previous screen', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => Scaffold(
+                  body: ErrorView(
+                    error: const NotFoundException(),
+                    onRetry: () {},
+                  ),
+                ),
+              ),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('no longer exists'), findsOneWidget);
+    await tester.tap(find.text('Go back'));
+    await tester.pumpAndSettle();
+    expect(find.text('open'), findsOneWidget);
+  });
+
   testWidgets('500 → Retry with the status', (tester) async {
     var retried = false;
     await tester.pumpWidget(

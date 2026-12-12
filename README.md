@@ -7,11 +7,18 @@ A student plans a trip abroad, keeps its budget, and sees how much is left while
 The final project is Lab 2 grown into a product: the same layers and core, plus a **budget per trip** (expenses feature) and **server-side search and paging** of trips.
 
 Browse every country, open one, plan a trip to it (dates, budget, notes, rating), then log what you spend on it.
-Trips and expenses live on one **MockAPI.io** project (two resources); the country list keeps working offline from a file cache.
+Trips and expenses live on **MockAPI.io** (one resource per project, two hosts); the country list keeps working offline from a file cache.
 
-| ![Countries](docs/screenshot_catalogue.png) | ![My trips](docs/screenshot_trips.png) |
+| Countries | Country | My trips | Trip budget |
+|---|---|---|---|
+| <img src="docs/screenshot_catalogue.png" width="200" alt="Countries"> | <img src="docs/screenshot_country.png" width="200" alt="Country"> | <img src="docs/screenshot_trips.png" width="200" alt="My trips"> | <img src="docs/screenshot_expenses.png" width="200" alt="Trip budget"> |
+
+Screenshots: web build at phone size, real APIs.
+
+| Still to add | File |
 |---|---|
-| _screenshot placeholder — add `docs/screenshot_catalogue.png`_ | _screenshot placeholder — add `docs/screenshot_trips.png`_ |
+| About screen of the release APK on a real phone | _placeholder — `docs/screenshot_about_release.png`_ |
+| two-minute recording of the main flow | _placeholder — `docs/demo.mp4`_ |
 
 ## Run it
 ```
@@ -20,12 +27,12 @@ flutter run --dart-define=USE_FAKES=true
 flutter run --dart-define=USE_FAKES=true --dart-define=FAKE_FAIL=true
 flutter run -d chrome --release --dart-define=FAKE_COLLECTION=true
 flutter run --dart-define-from-file=env/local.json
-flutter build apk --release --split-per-abi --obfuscate --split-debug-info=releases/1.1.0+3/symbols --dart-define-from-file=env/prod.json
+flutter build apk --release --target-platform android-arm64 --split-per-abi --obfuscate --split-debug-info=releases/1.1.0+3/symbols --dart-define-from-file=env/prod.json
 ```
 1. offline demo (defence machine): deterministic fake countries, 12 trips (two pages) and expenses for Italy, no network
 2. the same, but every request fails — shows the error states with Retry
-3. real countries from countries.dev, fake trips and expenses (until the MockAPI project exists); in Chrome use `--release`
-4. real APIs; put your MockAPI host into `env/local.json` first (see TEAM.md → Backend)
+3. real countries from countries.dev, fake trips and expenses; in Chrome use `--release`
+4. real APIs: countries.dev and our two MockAPI projects (hosts in `env/local.json`)
 5. signed release APK (needs `android/key.properties` + the keystore, both gitignored)
 
 Login: any email with `@` and a password of 8+ characters; `wrongpass` shows the server-error message.
@@ -43,7 +50,7 @@ Login: any email with `@` and a password of 8+ characters; `wrongpass` shows the
 - Nine screens: login, countries, country detail, my trips, trip form, **expenses**, **expense form**, settings, about.
 
 ## Tests
-`flutter test` — **74 tests**, offline, about 20 s: fromJson valid / wrong type / round trip for both models, ApiClient mappings (401, 404, 422, 500, SocketException, not-JSON, POST≠201), repositories with `MockClient` (cache fallback, 404-as-empty, field name in `BadResponseException`), two+ rules per ChangeNotifier, validators, `durationDays` / `daysLeft`, widget tests for all three lists (error + Retry), expenses model (total / left / over budget / by category), trips paging and debounce, the form (PopScope, Save returns the trip) and the auth gate.
+`flutter test` — **75 tests**, offline, about 14 s: fromJson valid / wrong type / round trip for both models, ApiClient mappings (401, 404, 422, 500, SocketException, not-JSON, POST≠201), repositories with `MockClient` (cache fallback, 404-as-empty, field name in `BadResponseException`), two+ rules per ChangeNotifier, validators, `durationDays` / `daysLeft`, widget tests for all three lists (error + Retry), expenses model (total / left / over budget / by category), trips paging and debounce, the form (PopScope, Save returns the trip) and the auth gate.
 
 ## Team
 Made by a team of two for the Endterm / Final:
@@ -75,26 +82,26 @@ Full list with rejected alternatives: [docs/decisions.md](docs/decisions.md).
 - [x] 1. applicationId `kz.mukhamedaliandalikhan.travelplanner`, namespace the same — `android/app/build.gradle.kts`
 - [x] 2. versionCode / versionName / minSdk / targetSdk from `flutter.*` — `build.gradle.kts`
 - [x] 3. version bumped to `1.1.0+3` — `pubspec.yaml`, `CHANGELOG.md`
-- [ ] 4. upload keystore generated, kept outside the project, backed up — _to do: copy `android/key.properties` + the `.jks`_
+- [x] 4. upload keystore generated and kept outside the project; `android/key.properties` points to it and is gitignored
 - [x] 5. `*.jks`, `*.keystore`, `android/key.properties`, `env/*.local.json`, `releases/**/symbols/` ignored — `.gitignore`
-- [ ] 6. release signed with our key (`keytool -printcert -jarfile` output in `docs/`) — _to do after the build_
+- [x] 6. release signed with our key — `apksigner verify --print-certs` output in [docs/apk_signature.txt](docs/apk_signature.txt)
 - [x] 7. hosts baked in at build time — `--dart-define-from-file=env/prod.json`, `lib/core/env.dart`
 - [x] 8. no developer-only UI in release; logs only under `kDebugMode` — `api_client.dart`
 - [x] 9. INTERNET (+ CAMERA) in the main manifest, iOS usage strings — `src/main/AndroidManifest.xml`, `Info.plist`
 - [x] 10. own adaptive icon — `assets/icon/`, `dart run flutter_launcher_icons`
 - [x] 11. own splash incl. Android 12 — `dart run flutter_native_splash:create`
 - [x] 12. display name "Travel Planner" — `android:label`, `CFBundleDisplayName`
-- [ ] 13. `--obfuscate --split-debug-info` build, symbols archived per version — _to do: `releases/1.1.0+3/symbols/`_
-- [ ] 14. installed from the APK on a real phone over mobile data, About shows `1.1.0 (3) · release · prod` — _to do: `docs/screenshot_about_release.png`_
+- [x] 13. `--obfuscate --split-debug-info` build, symbols archived per version — `releases/<version>/symbols/` (kept locally, gitignored)
+- [ ] 14. installed from the APK on a real phone over mobile data, About shows `1.1.0 (2003) · release · prod` (`--split-per-abi` adds 2000 to the build number for arm64) — _to do: `docs/screenshot_about_release.png`_
 
 ## Quality
 ```
 $ dart format .
-Formatted 79 files (0 changed).
+Formatted 80 files (0 changed).
 $ flutter analyze
 No issues found! (ran in 7.7s)
 $ flutter test
-00:19 +74: All tests passed!
+00:14 +75: All tests passed!
 $ ./tool/check_layers.sh
 (no output)
 ```

@@ -21,7 +21,7 @@ class HttpCountryRepository implements CountryRepository {
     try {
       final data = await _api.getJson(path);
       if (data is! List) {
-        throw const BadResponseException('countries: expected a list');
+        throw BadResponseException.logged('countries: expected a list');
       }
       final fresh = [for (final e in data) _parse(e)];
       await _cache.save(fresh);
@@ -39,12 +39,12 @@ class HttpCountryRepository implements CountryRepository {
   // Граница с сервером: сломанный JSON превращается в ApiException, а не в падение экрана.
   Country _parse(Object? json) {
     if (json is! Map<String, dynamic>) {
-      throw const BadResponseException('countries: item is not an object');
+      throw BadResponseException.logged('countries: item is not an object');
     }
     try {
       return Country.fromJson(json);
     } on TypeError catch (e) {
-      throw BadResponseException('countries: $e');
+      throw BadResponseException.logged('countries: $e');
     }
   }
 }

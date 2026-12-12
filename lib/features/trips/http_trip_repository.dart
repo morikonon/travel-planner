@@ -25,7 +25,7 @@ class HttpTripRepository implements TripRepository {
         },
       );
       if (data is! List) {
-        throw const BadResponseException('trips: expected a list');
+        throw BadResponseException.logged('trips: expected a list');
       }
       return [for (final e in data) _parse(e)];
     } on NotFoundException {
@@ -52,16 +52,16 @@ class HttpTripRepository implements TripRepository {
 
   Trip _parse(Object? json) {
     if (json is! Map<String, dynamic>) {
-      throw const BadResponseException('trips: item is not an object');
+      throw BadResponseException.logged('trips: item is not an object');
     }
     try {
       return Trip.fromJson(json);
     } on TypeError catch (e) {
-      throw BadResponseException('trips: $e');
+      throw BadResponseException.logged('trips: $e');
     } on FormatException catch (e) {
-      throw BadResponseException('trips: bad date ${e.source}');
+      throw BadResponseException.logged('trips: bad date ${e.source}');
     } on ArgumentError catch (e) {
-      throw BadResponseException('trips: field "status": ${e.message}');
+      throw BadResponseException.logged('trips: field "status": ${e.message}');
     }
   }
 }

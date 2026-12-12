@@ -28,10 +28,7 @@ void main() {
       return http.Response(jsonEncode([expenseJson]), 200);
     });
     final items = await repo.getForTrip('7');
-    expect(
-      (url.path, url.queryParameters['tripId']),
-      ('/expenses', '7'),
-    );
+    expect((url.path, url.queryParameters['tripId']), ('/expenses', '7'));
     expect(items.single.title, 'Sushi');
   });
 

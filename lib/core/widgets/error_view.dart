@@ -14,7 +14,7 @@ class ErrorView extends StatelessWidget {
   static String messageFor(ApiException e) => switch (e) {
     NoConnectionException() => 'Offline: no connection and nothing saved yet.',
     ServerException(:final status) => 'Server error ($status). Try again.',
-    NotFoundException() => 'Not found on the server.',
+    NotFoundException() => 'This item no longer exists. Go back to the list.',
     UnauthorizedException() => 'Your session expired. Please sign in again.',
     ClientErrorException(:final status) => 'Request rejected ($status).',
     BadResponseException() => 'Unexpected response from the server.',
@@ -34,7 +34,15 @@ class ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final expired = error is UnauthorizedException;
+    // действие зависит от причины: 401 → логин, 404 → назад, остальное → повтор
+    final (label, action) = switch (error) {
+      UnauthorizedException() => ('Sign in', () => signInAgain(context)),
+      NotFoundException() when Navigator.canPop(context) => (
+        'Go back',
+        () => Navigator.pop(context),
+      ),
+      _ => ('Retry', onRetry),
+    };
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -45,10 +53,7 @@ class ErrorView extends StatelessWidget {
             const SizedBox(height: 12),
             Text(messageFor(error), textAlign: TextAlign.center),
             const SizedBox(height: 12),
-            FilledButton(
-              onPressed: expired ? () => signInAgain(context) : onRetry,
-              child: Text(expired ? 'Sign in' : 'Retry'),
-            ),
+            FilledButton(onPressed: action, child: Text(label)),
           ],
         ),
       ),

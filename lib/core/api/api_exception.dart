@@ -1,3 +1,7 @@
+import 'dart:developer';
+
+import 'package:flutter/foundation.dart';
+
 // sealed: switch по ApiException без default не скомпилируется,
 // пока каждый экран не обработает новый подкласс.
 sealed class ApiException implements Exception {
@@ -37,6 +41,13 @@ class ClientErrorException extends ApiException {
 // Сервер нарушил контракт: не JSON, не тот тип поля, не тот статус.
 class BadResponseException extends ApiException {
   const BadResponseException([this.detail]);
+
+  // Пользователь видит общее сообщение, а имя сломанного поля — только в логе (F10).
+  factory BadResponseException.logged(String detail) {
+    if (kDebugMode) log('bad response: $detail', name: 'api');
+    return BadResponseException(detail);
+  }
+
   final String? detail;
 
   @override

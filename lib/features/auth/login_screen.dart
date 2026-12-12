@@ -57,6 +57,11 @@ class _LoginScreenState extends State<LoginScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            const Text(
+              'Find a country, plan a trip and keep its budget. '
+              'Sign in with any email and a password of 8+ characters.',
+            ),
+            const SizedBox(height: 16),
             TextFormField(
               controller: _email,
               decoration: const InputDecoration(labelText: 'Email'),
